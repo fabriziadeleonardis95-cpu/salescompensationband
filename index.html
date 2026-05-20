@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>amenitiz — compensation — sales</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue:#507FE6; --blue-dark:#2D58B8; --blue-darker:#1A3A8A; --blue-light:#7BA3EF;
+  --blue-pale:#D6E4FB; --blue-bg:#EEF4FF;
+  --gold:#C9A96E; --gold-dark:#8B6F3F; --gold-light:#E8D5B0; --gold-bg:#FFF8ED;
+  --green:#2E7D5C; --green-light:#D9F0E5; --green-bg:#EAF7F0;
+  --white:#FFFFFF; --gray-50:#F7F9FE; --gray-100:#EBF0FA; --gray-200:#CFDAF5;
+  --gray-400:#8FA6D4; --gray-600:#4A6199; --gray-900:#0D1F4A;
+  --font:'DM Sans',sans-serif; --radius:16px; --radius-sm:10px;
+}
+body { font-family:var(--font); background:var(--gray-50); color:var(--gray-900); min-height:100vh; line-height:1.6; }
+
+/* GATE */
+#gate { position:fixed; inset:0; z-index:1000; background:var(--blue-darker); display:flex; align-items:center; justify-content:center; padding:24px; }
+#gate.hidden { display:none; }
+.gate-bg { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.gate-blob { position:absolute; border-radius:50%; background:rgba(255,255,255,0.04); }
+.gb1 { width:400px; height:320px; top:-80px; left:-60px; border-radius:60% 40% 70% 30%; }
+.gb2 { width:280px; height:220px; bottom:-40px; right:-40px; border-radius:40% 60% 30% 70%; }
+.gb3 { width:160px; height:160px; top:40%; left:60%; border-radius:50%; background:rgba(201,169,110,0.06); }
+.gate-deco-tl { position:absolute; top:32px; left:32px; opacity:0.25; }
+.gate-deco-br { position:absolute; bottom:32px; right:32px; opacity:0.2; }
+.gate-card { position:relative; z-index:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:20px; padding:40px 36px 36px; width:100%; max-width:400px; backdrop-filter:blur(12px); animation:gateIn .4s cubic-bezier(.22,1,.36,1) both; }
+@keyframes gateIn { from { opacity:0; transform:translateY(16px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+.gate-logo { font-size:18px; font-weight:300; color:var(--white); letter-spacing:-.01em; margin-bottom:4px; }
+.gate-title { font-size:22px; font-weight:500; color:var(--white); margin-bottom:6px; line-height:1.2; }
+.gate-sub { font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:28px; line-height:1.5; }
+.gate-field { margin-bottom:14px; }
+.gate-label { display:block; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.07em; color:rgba(255,255,255,0.5); margin-bottom:6px; }
+.gate-input { width:100%; padding:11px 14px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:10px; font-family:var(--font); font-size:14px; color:var(--white); outline:none; transition:border-color .15s,background .15s; }
+.gate-input::placeholder { color:rgba(255,255,255,0.3); }
+.gate-input:focus { border-color:rgba(255,255,255,0.4); background:rgba(255,255,255,0.12); }
+.gate-input.error { border-color:#F08080; }
+.gate-error { font-size:12px; color:#F08080; margin-top:8px; min-height:18px; display:flex; align-items:center; gap:5px; }
+.gate-error::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:#F08080; flex-shrink:0; }
+.gate-error:empty { display:none; } .gate-error:empty::before { display:none; }
+.gate-btn { width:100%; margin-top:20px; padding:13px; background:var(--blue); border:none; border-radius:10px; font-family:var(--font); font-size:14px; font-weight:500; color:var(--white); cursor:pointer; transition:background .15s,transform .1s; letter-spacing:.01em; }
+.gate-btn:hover { background:var(--blue-dark); } .gate-btn:active { transform:scale(.99); }
+.gate-hint { margin-top:16px; text-align:center; font-size:11.5px; color:rgba(255,255,255,0.3); line-height:1.5; }
+
+/* APP */
+#app { display:none; } #app.visible { display:block; }
+
+/* HEADER */
+header { background:var(--blue); padding:0; position:relative; overflow:hidden; min-height:72px; display:flex; align-items:center; }
+.header-bg { position:absolute; inset:0; pointer-events:none; }
+.blob { position:absolute; border-radius:50%; background:rgba(255,255,255,0.08); }
+.blob-1 { width:180px; height:140px; top:-40px; left:60px; border-radius:60% 40% 70% 30%; }
+.blob-2 { width:120px; height:100px; top:10px; right:200px; border-radius:40% 60% 30% 70%; }
+.blob-3 { width:80px; height:80px; bottom:-20px; right:80px; border-radius:50%; }
+.header-inner { position:relative; z-index:1; padding:16px 40px; display:flex; align-items:center; justify-content:space-between; width:100%; }
+.logo { font-size:20px; font-weight:300; color:var(--white); letter-spacing:-.01em; }
+.header-tag { font-size:12px; font-weight:400; color:rgba(255,255,255,0.7); letter-spacing:.02em; }
+.logout-btn { font-size:11.5px; font-weight:400; color:rgba(255,255,255,0.5); background:none; border:1px solid rgba(255,255,255,0.2); border-radius:20px; padding:4px 12px; cursor:pointer; font-family:var(--font); transition:all .15s; letter-spacing:.01em; }
+.logout-btn:hover { color:var(--white); border-color:rgba(255,255,255,0.5); }
+
+.container { max-width:1100px; margin:0 auto; padding:28px 24px 60px; }
+
+/* HERO */
+.hero { padding:8px 0 22px; margin-bottom:8px; }
+.hero-title { font-size:30px; font-weight:500; color:var(--gray-900); letter-spacing:-.025em; margin-bottom:6px; line-height:1.15; }
+.hero-subtitle { font-size:14px; color:var(--gray-600); max-width:780px; line-height:1.55; font-weight:400; }
+.hero-rule { height:1px; background:linear-gradient(90deg,var(--gray-200) 0%,transparent 100%); margin:22px 0 18px; }
+
+/* LEGEND */
+.legend { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:20px; padding:12px 16px; background:var(--white); border:1px solid var(--gray-100); border-radius:var(--radius-sm); }
+.legend-item { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--gray-600); }
+.legend-swatch { width:32px; height:10px; border-radius:3px; }
+.legend-swatch.range { background:var(--blue-pale); border:1px solid var(--blue-light); }
+.legend-swatch.target { background:var(--green); width:10px; height:18px; border-radius:3px; box-shadow:0 0 0 3px var(--green-light); }
+.legend-swatch.var { background:var(--gold); }
+.legend-swatch.base { background:var(--blue); }
+
+/* ROLE CARDS */
+.role-card { background:var(--white); border:1px solid var(--gray-100); border-radius:var(--radius); padding:18px 22px 20px; margin-bottom:14px; transition:border-color .2s, box-shadow .2s; }
+.role-card:hover { border-color:var(--blue-pale); box-shadow:0 4px 16px rgba(80,127,230,0.06); }
+
+.role-head { display:flex; align-items:baseline; gap:12px; margin-bottom:4px; flex-wrap:wrap; }
+.role-name { font-size:17px; font-weight:600; color:var(--gray-900); letter-spacing:-.01em; }
+.role-level-pill { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; padding:3px 9px; border-radius:10px; background:var(--blue-bg); color:var(--blue-dark); border:1px solid var(--blue-pale); }
+.role-target-ote { margin-left:auto; font-size:13px; color:var(--gray-600); }
+.role-target-ote strong { color:var(--green); font-weight:600; font-size:15px; }
+
+.role-note { font-size:12px; color:var(--gray-600); margin-bottom:14px; font-style:italic; }
+
+/* BAND ROWS */
+.band-section { margin-top:12px; }
+.band-row { display:grid; grid-template-columns:90px 1fr 130px; gap:14px; align-items:center; margin-bottom:10px; }
+.band-row:last-child { margin-bottom:0; }
+.band-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--gray-600); }
+.band-label.base { color:var(--blue-dark); }
+.band-label.var { color:var(--gold-dark); }
+
+.band-track { position:relative; height:24px; }
+.band-bg { position:absolute; top:50%; left:0; right:0; height:8px; background:var(--gray-100); border-radius:4px; transform:translateY(-50%); }
+.band-range { position:absolute; top:50%; height:8px; border-radius:4px; transform:translateY(-50%); }
+.band-range.base { background:linear-gradient(90deg, var(--blue-pale) 0%, var(--blue-light) 100%); border:1px solid var(--blue-light); }
+.band-range.var { background:linear-gradient(90deg, var(--gold-light) 0%, var(--gold) 100%); border:1px solid var(--gold); }
+
+.band-min-label, .band-max-label { position:absolute; top:50%; transform:translateY(-50%); font-size:10px; color:var(--gray-400); font-weight:500; }
+.band-min-label { left:-4px; transform:translate(-100%, -50%); padding-right:6px; }
+.band-max-label { right:-4px; transform:translate(100%, -50%); padding-left:6px; }
+
+.target-marker { position:absolute; top:50%; transform:translate(-50%, -50%); width:14px; height:22px; background:var(--green); border-radius:3px; box-shadow:0 0 0 3px var(--green-light), 0 2px 6px rgba(46,125,92,0.3); z-index:2; cursor:pointer; transition:transform .15s; }
+.target-marker:hover { transform:translate(-50%, -50%) scale(1.15); }
+.target-marker.var { background:var(--gold-dark); box-shadow:0 0 0 3px var(--gold-bg), 0 2px 6px rgba(139,111,63,0.3); }
+
+.target-tooltip { position:absolute; top:-32px; left:50%; transform:translateX(-50%); background:var(--gray-900); color:var(--white); font-size:11px; font-weight:500; padding:4px 9px; border-radius:6px; white-space:nowrap; z-index:3; pointer-events:none; }
+.target-tooltip::after { content:''; position:absolute; bottom:-4px; left:50%; transform:translateX(-50%) rotate(45deg); width:8px; height:8px; background:var(--gray-900); }
+
+.band-value { font-size:13px; font-weight:600; color:var(--gray-900); text-align:right; }
+.band-value .currency { font-weight:400; color:var(--gray-400); margin-right:1px; }
+
+/* DUAL TARGET (for BDR and AE with internal/external) */
+.target-marker.internal { background:var(--green); }
+.target-marker.external { background:var(--blue-darker); box-shadow:0 0 0 3px var(--blue-bg), 0 2px 6px rgba(26,58,138,0.3); }
+
+.dual-note { display:flex; gap:14px; margin-top:8px; padding:10px 12px; background:var(--gray-50); border-radius:var(--radius-sm); border:1px solid var(--gray-100); font-size:11.5px; color:var(--gray-600); flex-wrap:wrap; }
+.dual-note-item { display:flex; align-items:center; gap:6px; }
+.dual-note-dot { width:10px; height:14px; border-radius:2px; flex-shrink:0; }
+.dual-note-dot.internal { background:var(--green); box-shadow:0 0 0 2px var(--green-light); }
+.dual-note-dot.external { background:var(--blue-darker); box-shadow:0 0 0 2px var(--blue-bg); }
+.dual-note strong { color:var(--gray-900); font-weight:600; }
+
+/* Section pills */
+.sec-divider { display:flex; align-items:center; gap:10px; margin:24px 0 12px; }
+.sec-pill { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; padding:3px 10px; border-radius:12px; }
+.sec-pill-blue { color:var(--blue-darker); background:var(--blue-bg); border:1px solid var(--blue-pale); }
+.sec-pill-gold { color:var(--gold-dark); background:var(--gold-bg); border:1px solid var(--gold-light); }
+.sec-rule { flex:1; height:1px; background:var(--gray-100); }
+
+/* OTE TOTAL row */
+.ote-total { margin-top:14px; padding:12px 14px; background:var(--green-bg); border:1px solid var(--green-light); border-left:3px solid var(--green); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.ote-total-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--green); }
+.ote-total-value { font-size:18px; font-weight:600; color:var(--gray-900); letter-spacing:-.01em; }
+.ote-total-value .currency { font-weight:400; color:var(--gray-600); margin-right:2px; }
+.ote-total-split { font-size:12px; color:var(--gray-600); }
+.ote-total-split strong { color:var(--gray-900); font-weight:600; }
+
+/* TARGET PAY EXPLAINER */
+.target-explainer { background:var(--white); border:1px solid var(--gray-100); border-radius:var(--radius); padding:18px 20px 20px; margin-bottom:24px; }
+.te-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.te-icon { width:30px; height:30px; border-radius:50%; background:var(--green-bg); border:1px solid var(--green-light); display:flex; align-items:center; justify-content:center; color:var(--green); flex-shrink:0; }
+.te-title { font-size:15px; font-weight:600; color:var(--gray-900); letter-spacing:-.005em; }
+.te-body { font-size:12.5px; color:var(--gray-600); line-height:1.55; margin-bottom:14px; }
+.te-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.te-card { padding:14px 16px; border-radius:var(--radius-sm); border:1px solid; border-left-width:3px; position:relative; }
+.te-card.te-ic { background:linear-gradient(180deg,var(--blue-bg) 0%,var(--white) 100%); border-color:var(--blue-pale); border-left-color:var(--blue); }
+.te-card.te-mg { background:linear-gradient(180deg,var(--gold-bg) 0%,var(--white) 100%); border-color:var(--gold-light); border-left-color:var(--gold); }
+.te-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.te-card-pill { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; padding:3px 9px; border-radius:10px; background:var(--white); }
+.te-card.te-ic .te-card-pill { color:var(--blue-dark); border:1px solid var(--blue-pale); }
+.te-card.te-mg .te-card-pill { color:var(--gold-dark); border:1px solid var(--gold-light); }
+.te-card-percentile { font-size:22px; font-weight:600; letter-spacing:-.02em; }
+.te-card.te-ic .te-card-percentile { color:var(--blue); }
+.te-card.te-mg .te-card-percentile { color:var(--gold-dark); }
+.te-card-text { font-size:12px; color:var(--gray-600); line-height:1.55; }
+.te-card-text strong { color:var(--gray-900); font-weight:600; }
+.te-card-text sup { font-size:9px; vertical-align:super; }
+
+/* Percentile annotation on section dividers */
+.sec-percentile { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--gray-600); padding:2px 8px; border-radius:8px; background:var(--gray-50); border:1px solid var(--gray-100); }
+
+@media (max-width: 720px) {
+  .te-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─────────── PASSWORD GATE ─────────── -->
+<div id="gate">
+  <div class="gate-bg">
+    <div class="gate-blob gb1"></div><div class="gate-blob gb2"></div><div class="gate-blob gb3"></div>
+    <svg class="gate-deco-tl" width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 3 L26 22 L45 24 L26 26 L24 45 L22 26 L3 24 L22 22 Z" stroke="#C9A96E" stroke-width="1" fill="none"/></svg>
+    <svg class="gate-deco-br" width="80" height="40" viewBox="0 0 80 40" fill="none"><path d="M4 20 Q20 4 40 20 Q60 36 76 20" stroke="#C9A96E" stroke-width="1" fill="none"/><path d="M12 28 Q28 12 48 28" stroke="#C9A96E" stroke-width="0.8" fill="none" opacity="0.5"/></svg>
+  </div>
+  <div class="gate-card">
+    <div class="gate-logo">amenitiz</div>
+    <div class="gate-title">Sales Compensation</div>
+    <div class="gate-sub">Sign in with your Amenitiz email to access the sales compensation bands.</div>
+    <div class="gate-field"><label class="gate-label" for="gate-email">Work email</label><input class="gate-input" type="email" id="gate-email" placeholder="you@amenitiz.com" autocomplete="email"></div>
+    <div class="gate-field"><label class="gate-label" for="gate-password">Password</label><input class="gate-input" type="password" id="gate-password" placeholder="••••••••••••" autocomplete="current-password"></div>
+    <div class="gate-error" id="gate-error"></div>
+    <button class="gate-btn" id="gate-submit">Access Compensation Bands</button>
+    <div class="gate-hint">Access restricted to @amenitiz.com accounts</div>
+  </div>
+</div>
+
+<!-- ─────────── APP ─────────── -->
+<div id="app">
+
+<header>
+  <div class="header-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="header-inner">
+    <div class="logo">amenitiz</div>
+    <div class="header-right" style="display:flex; align-items:center; gap:16px;">
+      <div class="header-tag">compensation · sales</div>
+      <button class="logout-btn" id="logout-btn">sign out</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-title">Sales compensation bands</div>
+    <div class="hero-subtitle">Salary range per position with our target pay point highlighted. Base and Variable are shown separately — Total OTE represents the on-target earnings at our target market positioning.</div>
+  </div>
+
+  <!-- TARGET PAY EXPLAINER -->
+  <div class="target-explainer">
+    <div class="te-head">
+      <div class="te-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+      <div class="te-title">How we set our target pay</div>
+    </div>
+    <div class="te-body">
+      We benchmark every role against the market and position our target pay according to the track:
+    </div>
+    <div class="te-grid">
+      <div class="te-card te-ic">
+        <div class="te-card-head">
+          <div class="te-card-pill">IC roles</div>
+          <div class="te-card-percentile">P50</div>
+        </div>
+        <div class="te-card-text"><strong>50<sup>th</sup> market percentile</strong> — we pay at the median of the market for Individual Contributors. Competitive, fair, sustainable.</div>
+      </div>
+      <div class="te-card te-mg">
+        <div class="te-card-head">
+          <div class="te-card-pill">Management</div>
+          <div class="te-card-percentile">P75</div>
+        </div>
+        <div class="te-card-text"><strong>75<sup>th</sup> market percentile</strong> — we pay above market median for Management roles to attract and retain strong leaders.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch base"></div><span>Base range</span></div>
+    <div class="legend-item"><div class="legend-swatch var"></div><span>Variable range</span></div>
+    <div class="legend-item"><div class="legend-swatch target"></div><span>Our target pay (P50 for IC · P75 for MG)</span></div>
+  </div>
+
+  <!-- ─────────── IC TRACK ─────────── -->
+  <div class="sec-divider">
+    <div class="sec-pill sec-pill-blue">Individual Contributors</div>
+    <div class="sec-percentile">Target pay · 50<sup>th</sup> percentile</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <div id="ic-roles"></div>
+
+  <!-- ─────────── MANAGEMENT ─────────── -->
+  <div class="sec-divider">
+    <div class="sec-pill sec-pill-gold">Management</div>
+    <div class="sec-percentile">Target pay · 75<sup>th</sup> percentile</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <div id="mg-roles"></div>
+
+</div>
+
+</div><!-- /#app -->
+
+<script>
+// ── AUTH ──
+const PASS='Raisethebar', DOMAIN='@amenitiz.com', SESSION_KEY='comp_sales_auth';
+function checkSession() { return sessionStorage.getItem(SESSION_KEY)==='1'; }
+function unlock() { sessionStorage.setItem(SESSION_KEY,'1'); document.getElementById('gate').classList.add('hidden'); document.getElementById('app').classList.add('visible'); }
+function lock() { sessionStorage.removeItem(SESSION_KEY); document.getElementById('gate').classList.remove('hidden'); document.getElementById('app').classList.remove('visible'); document.getElementById('gate-email').value=''; document.getElementById('gate-password').value=''; document.getElementById('gate-error').textContent=''; }
+document.getElementById('gate-submit').addEventListener('click', function() {
+  const email=document.getElementById('gate-email').value.trim().toLowerCase();
+  const pass=document.getElementById('gate-password').value;
+  const errEl=document.getElementById('gate-error'), emailEl=document.getElementById('gate-email'), passEl=document.getElementById('gate-password');
+  emailEl.classList.remove('error'); passEl.classList.remove('error'); errEl.textContent='';
+  if (!email.endsWith(DOMAIN)) { emailEl.classList.add('error'); errEl.textContent='Please use your @amenitiz.com email address.'; return; }
+  if (pass!==PASS) { passEl.classList.add('error'); errEl.textContent='Incorrect password. Please try again.'; return; }
+  unlock();
+});
+['gate-email','gate-password'].forEach(id => { document.getElementById(id).addEventListener('keydown', function(e) { if (e.key==='Enter') document.getElementById('gate-submit').click(); }); });
+document.getElementById('logout-btn').addEventListener('click', lock);
+if (checkSession()) unlock();
+
+// ── DATA & RENDER ──
+const formatEuro = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+// Helper: position on a track [min, max] given a value
+const pct = (val, min, max) => ((val - min) / (max - min)) * 100;
+
+const roles = [
+  // ─── IC ───
+  {
+    track: 'ic', name: 'SDR', level: 'IC1',
+    baseMin: 23800, baseMax: 32200, baseTarget: 28000,
+    varMin: 10000, varMax: 16000, varTarget: 13000,
+    note: 'Specialist I — Outbound (cold calling). Month 0–6.'
+  },
+  {
+    track: 'ic', name: 'Sr. SDR', level: 'IC2',
+    baseMin: 25500, baseMax: 34500, baseTarget: 30000,
+    varMin: 10000, varMax: 16000, varTarget: 16000,
+    note: 'Specialist II — Outbound senior. Month 6–12.'
+  },
+  {
+    track: 'ic', name: 'BDR', level: 'IC2',
+    baseMin: 27200, baseMax: 36800, baseTarget: 32000,
+    varMin: 13600, varMax: 19000, varTargetInternal: 18000, varTargetExternal: 16000,
+    note: 'Specialist II — Inbound + Outbound. Month 12+.',
+    dual: { kind: 'var', internalLabel: 'Internal hire', externalLabel: 'External hire' }
+  },
+  {
+    track: 'ic', name: 'Sr. BDR', level: 'IC3',
+    baseMin: 29750, baseMax: 40250, baseTarget: 35000,
+    varMin: 13600, varMax: 19000, varTargetInternal: 19000, varTargetExternal: 16000,
+    note: 'Senior Specialist I — Inbound + Outbound. Month 18+.',
+    dual: { kind: 'var', internalLabel: 'Internal hire', externalLabel: 'External hire' }
+  },
+  {
+    track: 'ic', name: 'AE', level: 'IC3 / IC4',
+    baseMin: 29750, baseMax: 40250, baseTarget: 35000,
+    varMin: 14000, varMax: 19000, varTargetInternal: 19000, varTargetExternal: 16000,
+    note: 'Account Executive — 75% SDR-sourced + 25% self-gen. Month 12+.',
+    dual: { kind: 'var', internalLabel: 'Internal hire', externalLabel: 'External hire' }
+  },
+  // ─── MG ───
+  {
+    track: 'mg', name: 'Manager, Sales', level: 'M4',
+    baseMin: 42500, baseMax: 57500, baseTarget: 50000,
+    varMin: 17000, varMax: 23000, varTarget: 20000,
+    note: 'Full team management — hiring, strategy, team target only. Month 30+.'
+  },
+  {
+    track: 'mg', name: 'Head of Sales', level: 'M5',
+    baseMin: 59500, baseMax: 80500, baseTarget: 70000,
+    varMin: 17000, varMax: 23000, varTarget: 20000,
+    note: 'Sales department leadership — department target.'
+  },
+];
+
+function renderBandRow(label, type, min, max, target, targetInternal, targetExternal) {
+  const targetPct = target != null ? pct(target, min, max) : null;
+  const intPct = targetInternal != null ? pct(targetInternal, min, max) : null;
+  const extPct = targetExternal != null ? pct(targetExternal, min, max) : null;
+  
+  let markers = '';
+  if (targetPct != null) {
+    markers = `<div class="target-marker ${type === 'var' ? 'var' : ''}" style="left:${targetPct}%;" title="Target: €${formatEuro(target)}"></div>`;
+  } else {
+    // Dual markers
+    markers = `
+      <div class="target-marker internal" style="left:${intPct}%;" title="Internal: €${formatEuro(targetInternal)}"></div>
+      <div class="target-marker external" style="left:${extPct}%;" title="External: €${formatEuro(targetExternal)}"></div>
+    `;
+  }
+  
+  // Value column shows target (or dual)
+  let valueHtml;
+  if (target != null) {
+    valueHtml = `<span class="currency">€</span>${formatEuro(target)}`;
+  } else {
+    valueHtml = `<span style="font-size:12px;"><span class="currency">€</span>${formatEuro(targetInternal)} <span style="color:var(--gray-400);font-weight:400;">/</span> <span class="currency">€</span>${formatEuro(targetExternal)}</span>`;
+  }
+  
+  return `
+    <div class="band-row">
+      <div class="band-label ${type}">${label}</div>
+      <div class="band-track">
+        <div class="band-bg"></div>
+        <div class="band-range ${type}" style="left:0%; right:0%;"></div>
+        <div class="band-min-label">€${formatEuro(min)}</div>
+        <div class="band-max-label">€${formatEuro(max)}</div>
+        ${markers}
+      </div>
+      <div class="band-value">${valueHtml}</div>
+    </div>
+  `;
+}
+
+function renderRole(r) {
+  // Compute total OTE
+  let oteHtml;
+  if (r.varTarget != null) {
+    const total = r.baseTarget + r.varTarget;
+    oteHtml = `
+      <div class="ote-total-value"><span class="currency">€</span>${formatEuro(total)}</div>
+      <div class="ote-total-split">Base <strong>€${formatEuro(r.baseTarget)}</strong> + Variable <strong>€${formatEuro(r.varTarget)}</strong></div>
+    `;
+  } else {
+    const totalInt = r.baseTarget + r.varTargetInternal;
+    const totalExt = r.baseTarget + r.varTargetExternal;
+    oteHtml = `
+      <div class="ote-total-value"><span class="currency">€</span>${formatEuro(totalInt)} <span style="color:var(--gray-400);font-weight:400;font-size:14px;">/</span> <span class="currency">€</span>${formatEuro(totalExt)}</div>
+      <div class="ote-total-split">Internal <strong>€${formatEuro(r.baseTarget)} + €${formatEuro(r.varTargetInternal)}</strong> · External <strong>€${formatEuro(r.baseTarget)} + €${formatEuro(r.varTargetExternal)}</strong></div>
+    `;
+  }
+  
+  // Header OTE summary (right side of title)
+  const headerOte = r.varTarget != null
+    ? `Target OTE <strong>€${formatEuro(r.baseTarget + r.varTarget)}</strong>`
+    : `OTE <strong>€${formatEuro(r.baseTarget + r.varTargetInternal)} / €${formatEuro(r.baseTarget + r.varTargetExternal)}</strong>`;
+  
+  // Dual note (only when var has dual targets)
+  const dualNote = r.dual ? `
+    <div class="dual-note">
+      <div class="dual-note-item"><div class="dual-note-dot internal"></div><strong>${r.dual.internalLabel}:</strong> €${formatEuro(r.varTargetInternal)} variable</div>
+      <div class="dual-note-item"><div class="dual-note-dot external"></div><strong>${r.dual.externalLabel}:</strong> €${formatEuro(r.varTargetExternal)} variable</div>
+    </div>
+  ` : '';
+  
+  return `
+    <div class="role-card">
+      <div class="role-head">
+        <div class="role-name">${r.name}</div>
+        <div class="role-level-pill">${r.level}</div>
+        <div class="role-target-ote">${headerOte}</div>
+      </div>
+      <div class="role-note">${r.note}</div>
+      
+      <div class="band-section">
+        ${renderBandRow('Base', 'base', r.baseMin, r.baseMax, r.baseTarget, null, null)}
+        ${renderBandRow('Variable', 'var', r.varMin, r.varMax, r.varTarget, r.varTargetInternal, r.varTargetExternal)}
+      </div>
+      
+      ${dualNote}
+      
+      <div class="ote-total">
+        <div>
+          <div class="ote-total-label">Total Target OTE</div>
+          ${oteHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+document.getElementById('ic-roles').innerHTML = roles.filter(r => r.track === 'ic').map(renderRole).join('');
+document.getElementById('mg-roles').innerHTML = roles.filter(r => r.track === 'mg').map(renderRole).join('');
+</script>
+
+</body>
+</html>
